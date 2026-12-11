@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Portfolio</title>
+<title>Hunaina Bilal</title>
+<meta name="description" content="Pre-dental biology student at Stony Brook University. Research on a GFP reporter mouse for labeling hair follicles.">
 <meta name="claude:search" content="Portfolio for Hunaina Bilal, a biology student at Stony Brook University on the path to dentistry, designed as a glass petri dish floating on a light blue pond with lotus flowers. Soft stained cells drift in the agar; clicking a cell makes it divide, clicking empty agar seeds a new one, clicking the pond sends out ripples, and the cursor is a magnifying lens. About, Work and Contact open glass panels.">
 <style>
 /* VOICE: curious, warm, a little playful; a student researcher's bench, not a hospital.
@@ -35,9 +36,10 @@ a{color:inherit}
 </style>
 <nav class="nav" aria-label="Main">
   <span class="me">Hunaina</span>
+  <button data-open="research">Research</button>
+  <button data-open="work">Work</button>
   <button data-open="life">Life</button>
   <button data-open="about">About</button>
-  <button data-open="work">Work</button>
   <button data-open="contact">Contact</button>
   <button class="snd" id="snd" aria-pressed="true" title="Sound">Sound</button>
 </nav>
@@ -56,10 +58,17 @@ a{color:inherit}
 .bar{display:flex;flex-direction:column;align-items:center;gap:3px}
 .bar i{display:block;width:60px;height:3px;background:var(--ink);border-radius:2px}
 .draft{position:fixed;left:max(6vw,20px);bottom:14px;z-index:3;font-size:12px;color:#8a8592;pointer-events:none}
+.cta{pointer-events:auto;margin-top:16px;min-height:44px;padding:0 20px;border-radius:999px;font:500 15px "Instrument Sans",sans-serif;color:var(--ink);cursor:pointer;background:var(--glass);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(255,255,255,.85);box-shadow:0 8px 24px rgba(40,60,80,.12),inset 0 1px 0 #fff;transition:background .2s,transform .2s}
+.cta:hover{background:rgba(255,255,255,.8);transform:translateY(-1px)}
+.cta:focus-visible,.ncell:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
+/* labeled navigation cells: real buttons laid over the canvas cells they track */
+.ncell{position:fixed;left:0;top:0;z-index:2;min-width:44px;min-height:44px;border-radius:50%;border:0;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ncell span{position:absolute;left:50%;top:calc(100% + 2px);transform:translateX(-50%);white-space:nowrap;font:600 13px/1 "Instrument Sans",sans-serif;color:var(--ink);padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.95);box-shadow:0 2px 8px rgba(40,60,80,.12);pointer-events:none}
 @media(max-width:700px){
   .nav{top:12px;max-width:calc(100% - 20px)}
   .nav .me{display:none}
   .nav button{padding:0 11px;font-size:14px}
+  .cta{margin-top:10px}
   .intro{left:20px;right:20px;top:76px;bottom:auto;width:auto}
   .intro h1{font-size:40px;margin-bottom:10px}
   .intro p{font-size:15.5px;margin-bottom:10px}
@@ -69,11 +78,13 @@ a{color:inherit}
 }
 </style>
 <canvas id="c" aria-label="A petri dish of cells. Click a cell to make it divide; click the agar to add a new cell."></canvas>
+<div id="ncells"></div>
 <div class="tape" id="tape">Hunaina · culture 01</div>
 <section class="intro">
   <h1>Hey, it’s me <em>Hunaina</em>.</h1>
   <p>Pre-dental biology student who loves research and reading. I’m curious about the small things, the microbes and biology. Plus, I love asking questions.</p>
-  <div class="hint"><span>Click a cell to divide it</span><span>Click the agar to seed one</span></div>
+  <div class="hint"><span>Click a labeled cell to explore</span><span>click any other cell to watch it divide</span></div>
+  <button class="cta" type="button" data-go="research">View my research →</button>
 </section>
 <div class="readout"><span>Colony count <b id="count">0</b></span><span class="bar"><i></i>50 µm</span></div>
 
@@ -122,6 +133,12 @@ a{color:inherit}
 .poster img{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 6px 20px rgba(30,40,35,.14)}
 .poster span{display:block;font:13px "Instrument Sans",sans-serif;color:#6b6774;margin-top:6px}
 .poster:focus-visible{outline:2px solid var(--violet);outline-offset:3px;border-radius:10px}
+.byline{font-size:14px!important;color:var(--dim)!important;margin:4px 0 10px!important}
+.pbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.pbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;font:500 15px "Instrument Sans",sans-serif;color:var(--ink)!important;text-decoration:none;cursor:pointer;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.95);box-shadow:0 4px 14px rgba(30,80,100,.12),inset 0 1px 0 #fff}
+.pbtn:hover{background:#fff}
+.pbtn:focus-visible,.golink:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+.golink{margin-top:10px;padding:6px 0;min-height:44px;border:0;background:none;font:500 15px "Instrument Sans",sans-serif;color:var(--violet);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .lb{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:16px;background:rgba(15,20,18,.82);cursor:zoom-out}
 .lb.on{display:grid}.lb img{max-width:100%;max-height:calc(100vh - 32px);width:auto;height:auto;object-fit:contain;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
 .lb button{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;font-size:20px;cursor:pointer}
@@ -134,6 +151,22 @@ a{color:inherit}
   <div id="sheet-body"></div>
 </aside>
 
+<template id="t-research">
+  <h2 id="sh-title">Research</h2>
+  <div class="feat card3d">
+    <h3>Characterization of a Novel GFP Reporter Mouse for Labeling Hair Follicles</h3>
+    <p class="byline">Hunaina Bilal, Ryo Miyazaki, Jiang Chen · Jiang Chen Lab, Department of Dermatology, Stony Brook University · Presented at the URECA Summer Symposium</p>
+    <p>Dermal papilla cells control hair growth, but there are few ways to label them. We made a mouse whose dermal papilla cells glow green (GFP), then confirmed it with RNA in situ hybridization, genotyping and fluorescence imaging. This mouse could become a new tool for studying these cells.</p>
+    <p class="kick">My role</p>
+    <p style="margin-top:0">I genotyped the mice, prepared frozen skin sections, and used fluorescence microscopy to see where GFP was expressed in the hair follicles.</p>
+  </div>
+  <button class="poster" id="poster-btn" type="button" aria-label="View full poster"><img src="img/poster.jpg" alt="Research poster: Characterization of a Novel GFP Reporter Mouse for Labeling Hair Follicles" width="1400" height="1056"></button>
+  <div class="pbtns">
+    <button class="pbtn" type="button" data-poster>View full poster</button>
+    <a class="pbtn" href="img/poster.jpg" target="_blank" rel="noopener">Open in new tab</a>
+  </div>
+  <p class="cap" style="margin-top:12px">Supported by the Stony Brook URECA Program, the PSEG Foundation and NIH/NIAMS.</p>
+</template>
 <template id="t-about">
   <h2 id="sh-title">About</h2>
   <p>I’m Hunaina Bilal, a biology student at Stony Brook University on the path to dentistry. I’ve researched skin biology in a lab, where I helped build and study genetically engineered mouse models.</p>
@@ -167,13 +200,6 @@ a{color:inherit}
 <template id="t-work">
   <h2 id="sh-title">Work</h2>
   <p class="kick">Research</p>
-  <div class="feat card3d">
-    <h3>Characterization of a Novel GFP Reporter Mouse for Labeling Hair Follicles</h3>
-    <div class="meta"><span>Hunaina Bilal, Ryo Miyazaki, Jiang Chen</span><span>URECA Summer Symposium</span></div>
-    <p>Dermal papilla cells control hair growth, but there are few ways to label them. We made a mouse whose dermal papilla cells glow green (GFP), then confirmed it with RNA in situ hybridization, genotyping and fluorescence imaging. This mouse could become a new tool for studying these cells.</p>
-    <button class="poster" id="poster-btn" type="button" aria-label="Open the full poster"><img src="img/poster.jpg" alt="Research poster: Characterization of a Novel GFP Reporter Mouse for Labeling Hair Follicles" loading="lazy" width="1400" height="1056"><span>Tap to view full size</span></button>
-    <p style="font-size:13px;color:#6b6774">Supported by the Stony Brook URECA Program, the PSEG Foundation and NIH/NIAMS.</p>
-  </div>
   <div class="ent card3d">
     <h3>Jiang Chen Lab, Department of Dermatology</h3>
     <div class="meta"><span>Research Fellow (URECA) and Research Volunteer</span><span>Oct 2025 – Aug 2026</span></div>
@@ -183,6 +209,7 @@ a{color:inherit}
       <li>Managed mouse colonies and mapped gene loci for experiments.</li>
       <li>Presented at the URECA Summer Symposium.</li>
     </ul>
+    <button class="golink" type="button" data-go="research">See the research project →</button>
   </div>
   <div class="ent card3d">
     <h3>DNA Learning Center, Cold Spring Harbor Laboratory</h3>
@@ -555,6 +582,7 @@ function seed() {
     const a = rand(0, TAU), d = Math.sqrt(Math.random()) * R * .8, r = rand(17, 33) * k;
     const x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d;
     if (!inDish(x, y, r)) continue;
+    if (navCells.some(o => Math.hypot(o.x - x, o.y - y) < o.r * 1.9 + r)) continue;
     if (cells.some(o => Math.hypot(o.x - x, o.y - y) < (o.r + r) * 1.15)) continue;
     cells.push(makeCell(x, y, r));
   }
@@ -566,6 +594,76 @@ function seed() {
 }
 let shown = -1;
 function setCount() { if (cells.length !== shown) { shown = cells.length; countEl.textContent = shown; } }
+
+/* labeled navigation cells: drawn on the canvas, each tracked by a real <button> */
+const NAV = [['research', 'Research', 'v'], ['work', 'Work', 'p'], ['life', 'Life', 'v'], ['about', 'About', 'p'], ['contact', 'Contact', 'v']];
+const navCells = [], ncWrap = document.getElementById('ncells');
+const navR = () => Math.max(42 * k, 24); // never below 24px radius: 48px tap target
+function navHome(i) { const a = -Math.PI / 2 + i * TAU / NAV.length + .3, d = R * .52; return [cx + Math.cos(a) * d, cy + Math.sin(a) * d]; }
+NAV.forEach(([name, label, type], i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'ncell'; b.setAttribute('aria-label', 'Open ' + label);
+  b.innerHTML = '<span aria-hidden="true">' + label + '</span>';
+  ncWrap.appendChild(b);
+  const c = Object.assign(makeCell(0, 0, 1, type), { name, i, btn: b, hot: false, glow: 0, open: false });
+  const on = () => { c.hot = true; }, off = () => { c.hot = b === document.activeElement && b.matches(':focus-visible'); };
+  b.addEventListener('pointerenter', on); b.addEventListener('pointerleave', off);
+  b.addEventListener('focus', () => { if (b.matches(':focus-visible')) c.hot = true; }); b.addEventListener('blur', () => { c.hot = false; });
+  b.addEventListener('click', () => {
+    if (c.div >= 0) return;
+    blip(520, 900, .22, .06);
+    if (reduce) { openSheet(name, b); return; }
+    c.div = 0; c.ang = rand(0, TAU); c.open = true;
+  });
+  navCells.push(c);
+});
+function placeNav() {
+  for (const c of navCells) { const [x, y] = navHome(c.i); c.x = x; c.y = y; c.vx = c.vy = 0; c.r = c.tr = navR(); }
+}
+function stepNav(dt) {
+  for (const c of navCells) {
+    if (c.div >= 0) {
+      c.div += dt / .5;
+      if (c.div >= 1) { c.div = -1; if (c.open) { c.open = false; openSheet(c.name, c.btn); } }
+    }
+    c.tr = navR() * (c.hot ? 1.1 : 1);
+    c.r += (c.tr - c.r) * Math.min(1, dt * 10);
+    c.glow += ((c.hot ? 1 : 0) - c.glow) * Math.min(1, dt * 8);
+    const [hx, hy] = navHome(c.i);
+    if (!reduce) { c.vx += rand(-1, 1) * 30 * k * dt; c.vy += rand(-1, 1) * 30 * k * dt; }
+    c.vx += (hx - c.x) * 1.2 * dt; c.vy += (hy - c.y) * 1.2 * dt; // tethered loosely to its spot, so the five stay spread out
+    // push ordinary cells out of the way (the labeled cell is heavier)
+    for (const o of cells) {
+      const dx = o.x - c.x, dy = o.y - c.y, dd = Math.hypot(dx, dy) || .01, ro = o.div >= 0 ? o.r * 1.8 : o.r;
+      const ov = (c.r * 1.25 + ro) - dd;
+      if (ov > 0) { const f = ov * 5 * dt / dd; o.vx += dx * f; o.vy += dy * f; c.vx -= dx * f * .15; c.vy -= dy * f * .15; }
+    }
+  }
+  for (let i = 0; i < navCells.length; i++) for (let j = i + 1; j < navCells.length; j++) {
+    const a = navCells[i], b = navCells[j], dx = b.x - a.x, dy = b.y - a.y, dd = Math.hypot(dx, dy) || .01, ov = (a.r + b.r) * 1.6 - dd;
+    if (ov > 0) { const f = ov * 4 * dt / dd; a.vx -= dx * f; a.vy -= dy * f; b.vx += dx * f; b.vy += dy * f; }
+  }
+  const damp = Math.pow(.25, dt);
+  for (const c of navCells) {
+    c.vx *= damp; c.vy *= damp; c.x += c.vx * dt; c.y += c.vy * dt;
+    const dx = c.x - cx, dy = c.y - cy, dd = Math.hypot(dx, dy), lim = R * .9 - c.r * 1.9;
+    if (dd > lim) { c.x = cx + dx / dd * lim; c.y = cy + dy / dd * lim; c.vx -= dx / dd * 20 * k; c.vy -= dy / dd * 20 * k; }
+    const s = Math.max(c.r * 2, 44);
+    c.btn.style.width = c.btn.style.height = s + 'px';
+    c.btn.style.transform = `translate(${(c.x - s / 2).toFixed(1)}px,${(c.y - s / 2).toFixed(1)}px)`;
+  }
+}
+function drawNav(g, t) {
+  for (const c of navCells) {
+    const glow = .35 + c.glow * .65, gr = c.r * (1.7 + c.glow * .35);
+    const h = g.createRadialGradient(c.x, c.y, c.r * .7, c.x, c.y, gr);
+    h.addColorStop(0, c.type === 'v' ? `rgba(120,220,160,${.6 * glow})` : `rgba(130,190,250,${.6 * glow})`);
+    h.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = h; g.beginPath(); g.arc(c.x, c.y, gr, 0, TAU); g.fill();
+    drawCell(g, c, t);
+    if (c.div < 0) { g.beginPath(); g.arc(c.x, c.y, c.r * 1.12, 0, TAU); g.lineWidth = 1.5; g.strokeStyle = `rgba(255,255,255,${.55 + .4 * c.glow})`; g.stroke(); }
+  }
+}
 
 /* sound: tiny synthesized blips, only after a click */
 let ac = null, soundOn = true;
@@ -668,6 +766,7 @@ function step(dt, t) {
       for (let n = 0; n < 8; n++) { const x = rand(0, W), y = rand(0, H); if (Math.hypot(x - cx, y - cy) > R * 1.1) { drop(x, y, 2.5, 3); break; } }
     }
   }
+  stepNav(dt);
   waterStep(); waterStep();
   mouse.vx *= .7; mouse.vy *= .7;
   setCount();
@@ -691,6 +790,7 @@ function render(t) {
     oc.lineWidth = 1.5; oc.strokeStyle = r.c + (.5 * (1 - p)) + ')'; oc.stroke();
   }
   for (const c of cells) drawCell(oc, c, t);
+  drawNav(oc, t);
   oc.drawImage(glL, 0, 0, W, H);
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -762,8 +862,9 @@ document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click'
 document.getElementById('close').addEventListener('click', closeSheet);
 const lb = document.getElementById('lb');
 let lbFrom = null;
+document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) openSheet(g.dataset.go, g); });
 body.addEventListener('click', e => {
-  const pb = e.target.closest('#poster-btn'), sn = e.target.closest('.snap');
+  const pb = e.target.closest('#poster-btn, [data-poster]'), sn = e.target.closest('.snap');
   if (!pb && !sn) return;
   const im = document.getElementById('lb-img');
   im.src = pb ? 'img/poster.jpg' : sn.dataset.full;
@@ -776,9 +877,9 @@ addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (lb.classL
 addEventListener('hashchange', () => { const h = location.hash.slice(1); h ? openSheet(h) : closeSheet(); });
 
 /* go */
-layout(); seed();
-addEventListener('resize', layout);
-if (['about', 'life', 'work', 'contact'].includes(location.hash.slice(1))) openSheet(location.hash.slice(1));
+layout(); placeNav(); seed();
+addEventListener('resize', () => { layout(); placeNav(); });
+if (['research', 'work', 'life', 'about', 'contact'].includes(location.hash.slice(1))) openSheet(location.hash.slice(1));
 let last = performance.now(), T = 0;
 function loop(now) {
   const dt = Math.min((now - last) / 1000, .05); last = now;
