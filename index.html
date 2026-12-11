@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio</title>
+<meta name="claude:search" content="Portfolio for Hunaina Bilal, a biology student at Stony Brook University on the path to dentistry, designed as a glass petri dish floating on a light blue pond with lotus flowers. Soft stained cells drift in the agar; clicking a cell makes it divide, clicking empty agar seeds a new one, clicking the pond sends out ripples, and the cursor is a magnifying lens. About, Work and Contact open glass panels.">
+<style>
+/* VOICE: curious, warm, a little playful; a student researcher's bench, not a hospital.
+   IDEA: a culture plate on a light table under a hand lens.
+   PICTURE: the petri dish itself, live: Gram-stained cells that drift, divide and get inoculated.
+   COLOUR and TYPE: cool light-table white, honey agar, honey agar, green and blue stained cells; Instrument Serif + Instrument Sans, marker on tape.
+   LAYOUT: full-bleed canvas; intro bottom-left, dish dominant right; glass nav and panels float above. */
+:root{color-scheme:light;--bg:#dcf0f7;--ink:#1c1a22;--dim:#5d5967;--violet:#1f7a4d;--pink:#2f6fb8;--glass:rgba(255,255,255,.52)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow:hidden}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Reenie+Beanie&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<style>
+#w{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:none}
+@media (hover:none){#c{cursor:default}}
+.nav{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:4px;padding:6px;border-radius:999px;background:var(--glass);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border:1px solid rgba(255,255,255,.8);box-shadow:0 8px 30px rgba(40,30,60,.10),inset 0 1px 0 rgba(255,255,255,.9)}
+.nav .me{font:italic 22px/1 "Instrument Serif",serif;padding:0 14px 0 12px}
+.nav button{font:500 15px "Instrument Sans",sans-serif;color:var(--ink);background:none;border:0;border-radius:999px;min-height:40px;padding:0 16px;cursor:pointer}
+.nav button:hover,.nav button[aria-pressed=true]{background:rgba(255,255,255,.75)}
+.nav button:focus-visible,.sheet button:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+.nav .snd{font-size:13px;color:var(--dim);padding:0 12px;white-space:nowrap}
+</style>
+<nav class="nav" aria-label="Main">
+  <span class="me">Hunaina</span>
+  <button data-open="life">Life</button>
+  <button data-open="about">About</button>
+  <button data-open="work">Work</button>
+  <button data-open="contact">Contact</button>
+  <button class="snd" id="snd" aria-pressed="true" title="Sound">Sound</button>
+</nav>
+
+<style>
+.intro{position:fixed;left:max(6vw,20px);bottom:max(9vh,28px);z-index:3;width:min(440px,40vw);pointer-events:none}
+.intro h1{font:400 clamp(40px,5.2vw,68px)/1 "Instrument Serif",serif;margin:0 0 16px;letter-spacing:-.01em;text-wrap:balance}
+.intro h1 em{font-style:normal;color:var(--violet);}
+.intro p{margin:0 0 18px;font-size:17px;color:#34303c;max-width:36ch}
+.hint{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--dim)}
+.hint span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px;background:var(--pink)}
+.hint span+span::before{background:var(--violet)}
+.tape{position:fixed;z-index:2;transform:translate(-50%,-50%) rotate(-9deg);padding:4px 16px 2px;background:rgba(250,246,226,.86);box-shadow:0 2px 6px rgba(0,0,0,.08);font:26px/1.1 "Reenie Beanie",cursive;color:#1d4d36;white-space:nowrap;pointer-events:none;clip-path:polygon(2% 0,98% 4%,100% 50%,97% 100%,1% 96%,0 45%)}
+.readout{position:fixed;right:max(4vw,16px);bottom:max(4vh,16px);z-index:3;display:flex;align-items:center;gap:18px;font-size:13px;color:var(--dim);pointer-events:none}
+.readout b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.bar{display:flex;flex-direction:column;align-items:center;gap:3px}
+.bar i{display:block;width:60px;height:3px;background:var(--ink);border-radius:2px}
+.draft{position:fixed;left:max(6vw,20px);bottom:14px;z-index:3;font-size:12px;color:#8a8592;pointer-events:none}
+@media(max-width:700px){
+  .nav{top:12px;max-width:calc(100% - 20px)}
+  .nav .me{display:none}
+  .nav button{padding:0 11px;font-size:14px}
+  .intro{left:20px;right:20px;top:76px;bottom:auto;width:auto}
+  .intro h1{font-size:40px;margin-bottom:10px}
+  .intro p{font-size:15.5px;margin-bottom:10px}
+  .readout{bottom:12px;right:16px}
+  .draft{display:none}
+  .tape{font-size:21px}
+}
+</style>
+<canvas id="c" aria-label="A petri dish of cells. Click a cell to make it divide; click the agar to add a new cell."></canvas>
+<div class="tape" id="tape">Hunaina · culture 01</div>
+<section class="intro">
+  <h1>Hey, it’s me <em>Hunaina</em>.</h1>
+  <p>Pre-dental biology student who loves research and reading. I’m curious about the small things, the microbes and biology. Plus, I love asking questions.</p>
+  <div class="hint"><span>Click a cell to divide it</span><span>Click the agar to seed one</span></div>
+</section>
+<div class="readout"><span>Colony count <b id="count">0</b></span><span class="bar"><i></i>50 µm</span></div>
+
+<style>
+.scrim{position:fixed;inset:0;z-index:8;background:rgba(30,24,40,.12);opacity:0;pointer-events:none;transition:opacity .35s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;z-index:9;top:14px;right:14px;bottom:14px;width:min(540px,calc(100% - 28px));overflow:auto;padding:28px 28px 32px;border-radius:26px;background:rgba(255,255,255,.58);backdrop-filter:blur(22px) saturate(1.5);-webkit-backdrop-filter:blur(22px) saturate(1.5);border:1px solid rgba(255,255,255,.85);box-shadow:0 30px 80px rgba(40,30,70,.18),inset 0 1px 0 #fff;transform:translateX(calc(100% + 30px));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.sheet.on{transform:none}
+.sheet .x{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(0,0,0,.08);background:rgba(255,255,255,.7);font-size:20px;cursor:pointer;color:var(--ink)}
+.sheet h2{font:400 44px/1.05 "Instrument Serif",serif;margin:8px 0 14px}
+.sheet h3{font:600 15px "Instrument Sans",sans-serif;margin:22px 0 6px}
+.sheet p,.sheet li{color:#34303c}
+.sheet ul{padding-left:18px;margin:6px 0}
+.blank{display:block;border-bottom:1.5px dashed rgba(31,122,77,.45);min-height:30px;color:#8a8592;font-size:14px;padding-top:6px}
+.note{font-size:12px;color:#8a8592;margin-top:24px}
+.sheet .kick{font:600 12px "Instrument Sans",sans-serif;color:var(--violet);margin:28px 0 4px;letter-spacing:.02em}
+.card3d{position:relative;border-radius:20px;background:linear-gradient(150deg,rgba(255,255,255,.88),rgba(255,255,255,.42) 60%,rgba(220,240,247,.5));border:1px solid rgba(255,255,255,.95);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 rgba(120,175,195,.28),inset 3px 0 0 rgba(255,255,255,.6),0 14px 28px -10px rgba(30,80,100,.28),0 3px 6px rgba(30,80,100,.08);
+  transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateZ(0);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s;will-change:transform}
+.card3d::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(260px circle at var(--mx,30%) var(--my,0%),rgba(255,255,255,.55),transparent 60%);opacity:.7;mix-blend-mode:soft-light}
+.card3d.lift{box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 rgba(120,175,195,.28),0 26px 40px -14px rgba(30,80,100,.34),0 6px 10px rgba(30,80,100,.1)}
+.ent{padding:16px 20px;margin:14px 0}
+
+.ent h3{margin:0}
+.meta{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;font-size:14px;color:var(--dim);margin:2px 0 6px}
+.meta span:last-child{white-space:nowrap}
+.ent ul{margin:4px 0 0}.ent li{margin:2px 0;font-size:15px}
+.feat{margin:10px 0 4px;padding:18px 20px}
+.feat h3{font:400 23px/1.15 "Instrument Serif",serif;margin:0 0 6px}
+.feat p{font-size:15px;margin:6px 0 0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tags span{font-size:13px;padding:3px 10px;border-radius:999px;background:rgba(31,122,77,.09);color:#1d4d36}
+.sheet a{color:var(--violet);text-underline-offset:3px}
+.collage{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:22px 14px;margin:26px 0 10px}
+.snap{position:relative;width:var(--w);padding:7px 7px 24px;border:0;background:#fff;cursor:zoom-in;transform:rotate(var(--r));
+  box-shadow:0 10px 22px -8px rgba(30,60,80,.35),0 2px 4px rgba(30,60,80,.12);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.snap.strip{padding:0}
+.snap img{display:block;width:100%;height:auto}
+.snap::before{content:"";position:absolute;top:-10px;left:50%;width:54px;height:20px;transform:translateX(-50%) rotate(-5deg);background:var(--t);opacity:.82;
+  clip-path:polygon(3% 0,97% 6%,100% 50%,96% 100%,2% 94%,0 50%);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.snap:hover{transform:rotate(0) scale(1.06);z-index:2}
+.snap:focus-visible{outline:2px solid var(--violet);outline-offset:4px}
+.ph{display:block;width:100%;height:auto;border-radius:14px;margin:10px 0 6px;box-shadow:0 6px 20px rgba(30,40,35,.12)}
+.cap{font-size:13px;color:#6b6774;margin:0 0 6px}
+.poster{display:block;width:100%;margin:12px 0 4px;padding:0;border:0;background:none;cursor:zoom-in;text-align:left}
+.poster img{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 6px 20px rgba(30,40,35,.14)}
+.poster span{display:block;font:13px "Instrument Sans",sans-serif;color:#6b6774;margin-top:6px}
+.poster:focus-visible{outline:2px solid var(--violet);outline-offset:3px;border-radius:10px}
+.lb{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:16px;background:rgba(15,20,18,.82);cursor:zoom-out}
+.lb.on{display:grid}.lb img{max-width:100%;max-height:calc(100vh - 32px);width:auto;height:auto;object-fit:contain;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.lb button{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;font-size:20px;cursor:pointer}
+@media(max-width:700px){.sheet{top:auto;left:10px;right:10px;bottom:10px;width:auto;max-height:82vh;padding:22px 16px 26px;transform:translateY(calc(100% + 30px))}}
+</style>
+<div class="scrim" id="scrim"></div>
+<div class="lb" id="lb" role="dialog" aria-label="Full-size image"><button id="lb-x" aria-label="Close poster">×</button><img id="lb-img" src="img/poster.jpg" alt="Research poster, full size"></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-title">
+  <button class="x" id="close" aria-label="Close">×</button>
+  <div id="sheet-body"></div>
+</aside>
+
+<template id="t-about">
+  <h2 id="sh-title">About</h2>
+  <p>I’m Hunaina Bilal, a biology student at Stony Brook University on the path to dentistry. I’ve researched skin biology in a lab, where I helped build and study genetically engineered mouse models.</p>
+  <p class="kick">Education</p>
+  <div class="ent card3d">
+    <h3>Stony Brook University</h3>
+    <div class="meta"><span>B.S. in Biology · GPA 3.72</span><span>Expected May 2029</span></div>
+    <div class="tags"><span>University Scholars</span><span>Presidential Scholarship</span><span>URECA Fellow</span></div>
+  </div>
+  <p class="kick">Lab skills</p>
+  <div class="tags"><span>PCR</span><span>Gel electrophoresis</span><span>DNA purification</span><span>Sanger sequencing analysis</span><span>Immunofluorescence staining</span><span>Cryosectioning</span><span>RNA in situ hybridization (RNAscope)</span><span>Microscopy</span></div>
+  <p class="kick">Analysis</p>
+  <div class="tags"><span>Excel</span><span>ImageJ</span></div>
+  <p class="kick">Languages</p>
+  <div class="tags"><span>English</span><span>Urdu</span><span>Hindi</span></div>
+</template>
+<template id="t-life">
+  <h2 id="sh-title">Life</h2>
+  <p>Outside of school and research, I enjoy hanging out with my family. Being an older sister is one of my favorite things. I love reading and writing, especially Haruki Murakami and philosophy.</p>
+  <div class="collage">
+    <button class="snap strip" type="button" style="--r:-4deg;--w:88px;--t:#f7c6d6" data-full="img/life/strip-blue.jpg"><img src="img/life/strip-blue.jpg" alt="Photo booth strip, tinted blue" width="280" height="855" loading="lazy"></button>
+    <button class="snap" type="button" style="--r:2.5deg;--w:190px;--t:#cfe8d4" data-full="img/life/family.jpg"><img src="img/life/family.jpg" alt="Hunaina and her family on the Brooklyn Bridge" width="760" height="508" loading="lazy"></button>
+    <button class="snap strip" type="button" style="--r:3deg;--w:88px;--t:#cfe3f5" data-full="img/life/strip-bw.jpg"><img src="img/life/strip-bw.jpg" alt="Black and white photo booth strip" width="280" height="858" loading="lazy"></button>
+    <button class="snap" type="button" style="--r:-2.5deg;--w:150px;--t:#f6e3a8" data-full="img/life/mom.jpg"><img src="img/life/mom.jpg" alt="Hunaina with family, smiling in the sun" width="640" height="523" loading="lazy"></button>
+    <button class="snap" type="button" style="--r:2deg;--w:118px;--t:#f6e3a8" data-full="img/life/book.jpg"><img src="img/life/book.jpg" alt="The People in the Trees by Hanya Yanagihara on a yellow notebook" loading="lazy" width="560" height="718"></button>
+    <button class="snap" type="button" style="--r:-2deg;--w:176px;--t:#cfe3f5" data-full="img/life/notebook.jpg"><img src="img/life/notebook.jpg" alt="A page from Hunaina’s lab notebook with genotyping gels" loading="lazy" width="640" height="543"></button>
+    <button class="snap" type="button" style="--r:2.5deg;--w:184px;--t:#f6e3a8" data-full="img/life/xray.jpg"><img src="img/life/xray.jpg" alt="Hunaina’s own panoramic dental X-ray" loading="lazy" width="760" height="426"></button>
+    <button class="snap" type="button" style="--r:3deg;--w:138px;--t:#f7c6d6" data-full="img/life/sister.jpg"><img src="img/life/sister.jpg" alt="Hunaina with her younger sister" width="640" height="566" loading="lazy"></button>
+  </div>
+</template>
+<template id="t-work">
+  <h2 id="sh-title">Work</h2>
+  <p class="kick">Research</p>
+  <div class="feat card3d">
+    <h3>Characterization of a Novel GFP Reporter Mouse for Labeling Hair Follicles</h3>
+    <div class="meta"><span>Hunaina Bilal, Ryo Miyazaki, Jiang Chen</span><span>URECA Summer Symposium</span></div>
+    <p>Dermal papilla cells control hair growth, but there are few ways to label them. We made a mouse whose dermal papilla cells glow green (GFP), then confirmed it with RNA in situ hybridization, genotyping and fluorescence imaging. This mouse could become a new tool for studying these cells.</p>
+    <button class="poster" id="poster-btn" type="button" aria-label="Open the full poster"><img src="img/poster.jpg" alt="Research poster: Characterization of a Novel GFP Reporter Mouse for Labeling Hair Follicles" loading="lazy" width="1400" height="1056"><span>Tap to view full size</span></button>
+    <p style="font-size:13px;color:#6b6774">Supported by the Stony Brook URECA Program, the PSEG Foundation and NIH/NIAMS.</p>
+  </div>
+  <div class="ent card3d">
+    <h3>Jiang Chen Lab, Department of Dermatology</h3>
+    <div class="meta"><span>Research Fellow (URECA) and Research Volunteer</span><span>Oct 2025 – Aug 2026</span></div>
+    <ul>
+      <li>Helped build and characterize 2 genetically engineered mouse models for skin biology.</li>
+      <li>Genotyped, sectioned and imaged a novel transgenic mouse.</li>
+      <li>Managed mouse colonies and mapped gene loci for experiments.</li>
+      <li>Presented at the URECA Summer Symposium.</li>
+    </ul>
+  </div>
+  <div class="ent card3d">
+    <h3>DNA Learning Center, Cold Spring Harbor Laboratory</h3>
+    <div class="meta"><span>Intern, DNA Science</span><span>Aug – Sep 2024</span></div>
+    <ul>
+      <li>Taught restriction analysis and gel electrophoresis to high school and college students.</li>
+      <li>Prepped labs and designed games to keep students engaged.</li>
+    </ul>
+  </div>
+  <p class="kick">Leadership and service</p>
+  <div class="ent card3d">
+    <h3>Undergraduate Teaching Assistant, SOC 105</h3>
+    <div class="meta"><span>Stony Brook University</span><span>Fall 2026</span></div>
+    <ul>
+      <li>Supported a 100–200 student course with weekly office hours and exam proctoring.</li>
+      <li>Tutored transfer, returning and graduate students one-on-one.</li>
+    </ul>
+  </div>
+  <div class="ent card3d">
+    <h3>Orientation Leader</h3>
+    <div class="meta"><span>Stony Brook University</span><span>Aug 2026</span></div>
+    <ul><li>Led incoming students and families through tours, events and campus resources.</li></ul>
+  </div>
+  <div class="ent card3d">
+    <h3>INNOVATE: Honors Edition</h3>
+    <div class="meta"><span>Stony Brook University Honors Programs</span><span>Oct 2025</span></div>
+    <ul><li>Teamed up with Honors students in an all-day design challenge on local community problems.</li></ul>
+    <img class="ph" src="img/honors-innovate.jpg" alt="Hunaina working on a laptop with her team and a mentor at INNOVATE: Honors Edition" loading="lazy" width="900" height="560">
+  </div>
+  <div class="ent card3d">
+    <h3>President, Math Honor Society</h3>
+    <div class="meta"><span>Smithtown High School East</span><span>2025</span></div>
+    <ul><li>Led the school’s Math Honor Society.</li></ul>
+    <img class="ph" src="img/math-honor-society.jpg" alt="Hunaina with the Math Honor Society advisor" loading="lazy" width="900" height="1121">
+  </div>
+  <div class="ent card3d">
+    <h3>Volunteer, Selden Mosque Saturday School and Summer Camp</h3>
+    <div class="meta"><span>Selden, New York</span><span>2021 – present</span></div>
+    <ul>
+      <li>Teach and supervise children ages 5–10.</li>
+      <li>Raised $500+ through bake sales for community programs.</li>
+    </ul>
+  </div>
+</template>
+<template id="t-contact">
+  <h2 id="sh-title">Contact</h2>
+  <p>Open to research opportunities, collaborations and a good conversation about science.</p>
+  <h3>School email</h3>
+  <p><a href="mailto:hunaina.bilal@stonybrook.edu">hunaina.bilal@stonybrook.edu</a></p>
+  <h3>Personal email</h3>
+  <p><a href="mailto:hunaina.bilal@gmail.com">hunaina.bilal@gmail.com</a></p>
+</template>
+
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js" } }
+</script>
+<script type="module">
+import { createPond } from './pond-water.js';
+{
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const off = document.createElement('canvas'), oc = off.getContext('2d');
+const bgL = document.createElement('canvas'), glL = document.createElement('canvas'), dishL = document.createElement('canvas');
+let sprites = [];
+const tape = document.getElementById('tape'), countEl = document.getElementById('count');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TAU = Math.PI * 2;
+let W = 0, H = 0, D = 1, cx = 0, cy = 0, R = 1, k = 1;
+const cells = [], rods = [], rings = [];
+const mouse = { x: -999, y: -999, vx: 0, vy: 0, on: false, touch: false };
+const MAX = 64;
+const rand = (a, b) => a + Math.random() * (b - a);
+const ease = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+
+const PAL = {
+  v: { in: 'rgba(160,225,180,.18)', mid: 'rgba(70,170,110,.32)', edge: 'rgba(24,118,72,.66)', nuc: 'rgba(12,82,48,.55)' },
+  p: { in: 'rgba(160,205,245,.18)', mid: 'rgba(75,140,210,.32)', edge: 'rgba(30,88,168,.64)', nuc: 'rgba(16,52,125,.55)' },
+};
+
+function makeCell(x, y, r, type) {
+  return { x, y, vx: 0, vy: 0, r, tr: r, type: type || (Math.random() < .55 ? 'v' : 'p'), ph: rand(0, TAU), seed: rand(0, TAU), div: -1, ang: 0,
+    gran: Array.from({ length: 7 }, () => [rand(0, TAU), rand(.35, .75), rand(.6, 1.4)]) };
+}
+function inDish(x, y, pad) { return Math.hypot(x - cx, y - cy) < R * .92 - pad; }
+
+function layout() {
+  const oW = W, oCx = cx, oCy = cy, oR = R;
+  W = innerWidth; H = innerHeight; D = Math.min(devicePixelRatio || 1, 2);
+  for (const c of [cv, off, bgL, glL, dishL]) { c.width = W * D; c.height = H * D; }
+  const narrow = W < 700;
+  if (narrow) {
+    R = Math.min(W * .47, H * .32); cx = W * .5;
+    const ib = document.querySelector('.intro').getBoundingClientRect().bottom;
+    cy = Math.min(ib + R + 36, H - R - 48);
+  }
+  else { cx = W * .63; cy = H * .54; R = Math.min(H * .44, W * .33); }
+  k = R / 320;
+  tape.style.left = (cx - R * (narrow ? .38 : .62)) + 'px'; tape.style.top = (cy - R * .86) + 'px';
+  if (oW) { // keep the culture where it was, relative to the dish
+    for (const c of cells) { c.x = cx + (c.x - oCx) * R / oR; c.y = cy + (c.y - oCy) * R / oR; c.r *= R / oR; c.tr *= R / oR; }
+    for (const b of rods) { b.x = cx + (b.x - oCx) * R / oR; b.y = cy + (b.y - oCy) * R / oR; }
+  }
+  if (gl) glSize();
+  initWater(); drawBg(); drawGlass();
+}
+
+function drawBg() {
+  const g = bgL.getContext('2d'); g.setTransform(D, 0, 0, D, 0, 0);
+  // the pond floor: pale sand under clear shallow water, deeper toward the edges
+  const fl = g.createRadialGradient(W * .42, H * .38, 0, W * .5, H * .5, Math.max(W, H) * .85);
+  fl.addColorStop(0, '#eaf6f6'); fl.addColorStop(.55, '#cfe8ee'); fl.addColorStop(1, '#a3cfe0');
+  g.fillStyle = fl; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < W * H / 260; i++) {
+    g.fillStyle = Math.random() < .5 ? 'rgba(90,120,120,.05)' : 'rgba(255,255,255,.18)';
+    g.fillRect(rand(0, W), rand(0, H), rand(1, 2.4), rand(1, 2.4));
+  }
+  // smooth pebbles resting on the bottom
+  const base = Math.max(10, Math.min(W, H) * .022);
+  for (let i = 0; i < 70; i++) {
+    let x = rand(0, W), y = rand(0, H);
+    const edge = Math.min(x, W - x, y, H - y) / Math.min(W, H);
+    if (edge > .18 && Math.random() < .75) continue;
+    if (Math.hypot(x - cx, y - cy) < R * 1.05) continue;
+    const r = base * rand(.5, 1.6), rr = r * rand(.6, .9), rot = rand(0, TAU);
+    const tone = [[176, 188, 186], [150, 168, 172], [196, 200, 190], [128, 150, 160]][i % 4];
+    g.save(); g.translate(x, y); g.rotate(rot);
+    g.beginPath(); g.ellipse(r * .12, r * .18, r, rr, 0, 0, TAU); g.fillStyle = 'rgba(40,80,95,.18)'; g.fill();
+    const pg = g.createRadialGradient(-r * .35, -rr * .4, r * .1, 0, 0, r);
+    pg.addColorStop(0, `rgb(${tone.map(v => Math.min(255, v + 45)).join(',')})`); pg.addColorStop(1, `rgb(${tone.join(',')})`);
+    g.beginPath(); g.ellipse(0, 0, r, rr, 0, 0, TAU); g.fillStyle = pg; g.fill();
+    g.restore();
+  }
+  buildLotuses();
+  // shadows of things floating on the surface, cast down onto the floor
+  g.save(); g.filter = 'blur(' + Math.round(18 * k + 6) + 'px)';
+  g.fillStyle = 'rgba(25,65,90,.36)';
+  g.beginPath(); g.arc(cx + R * .13, cy + R * .19, R * 1.0, 0, TAU); g.fill();
+  g.fillStyle = 'rgba(25,65,90,.3)';
+  for (const p of sprites) { g.beginPath(); g.ellipse(p.x + p.s * 1.5, p.y + p.s * 1.8, p.s * 1.5, p.s * 1.3, 0, 0, TAU); g.fill(); }
+  g.restore();
+  if (gl) glFloor();
+
+  const d = dishL.getContext('2d'); d.setTransform(D, 0, 0, D, 0, 0); d.clearRect(0, 0, W, H);
+  // agar
+  const ag = d.createRadialGradient(cx - R * .2, cy - R * .25, R * .1, cx, cy, R * .96);
+  ag.addColorStop(0, '#fbf1d9'); ag.addColorStop(.7, '#f3e2bc'); ag.addColorStop(1, '#e7cf9f');
+  d.beginPath(); d.arc(cx, cy, R * .955, 0, TAU); d.fillStyle = ag; d.fill();
+  d.save(); d.clip();
+  for (let i = 0; i < 2200; i++) {
+    const a = rand(0, TAU), q = Math.sqrt(Math.random()) * R;
+    d.fillStyle = Math.random() < .5 ? 'rgba(120,90,40,.06)' : 'rgba(255,255,255,.22)';
+    d.fillRect(cx + Math.cos(a) * q, cy + Math.sin(a) * q, rand(.6, 1.6), rand(.6, 1.6));
+  }
+  const mn = d.createRadialGradient(cx, cy, R * .82, cx, cy, R * .96);
+  mn.addColorStop(0, 'rgba(180,140,70,0)'); mn.addColorStop(1, 'rgba(160,120,60,.22)');
+  d.fillStyle = mn; d.fillRect(cx - R, cy - R, R * 2, R * 2);
+  d.restore();
+}
+
+/* ---------- Three.js water (pond-water.js): GPU ripples, refraction, caustics, glints ---------- */
+// The module draws on its own canvas under the dish canvas. The site keeps its own rain and
+// cursor wake (drop() below forwards them), so the module's built-in ones are off.
+let pond = null, gl = null, hDirty = true;
+try { pond = createPond({ rain: false, wake: false }); gl = pond; }
+catch (err) { console.warn(err); pond = null; gl = null; }
+function glFloor() { pond.setFloor(bgL); pond.setObstacle({ x: cx, y: cy, r: R }); }
+function glSize() {}
+function glRender() {}
+
+/* ---------- pond ripples: a height-field water simulation ---------- */
+let S = 6, gw = 0, gh = 0, hA, hB, wMask, waterOn = false, nextRain = 2;
+function initWater() {
+  S = W < 700 ? 5 : 6;
+  gw = Math.ceil(W / S) + 2; gh = Math.ceil(H / S) + 2;
+  hA = new Float32Array(gw * gh); hB = new Float32Array(gw * gh); wMask = new Uint8Array(gw * gh);
+  for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++)
+    if (Math.hypot((x + .5) * S - cx, (y + .5) * S - cy) < R + 2) wMask[y * gw + x] = 1;
+  waterOn = false; hDirty = true;
+}
+function drop(x, y, r, str) {
+  const gx = x / S, gy = y / S;
+  for (let j = Math.max(1, Math.floor(gy - r)); j <= Math.min(gh - 2, Math.ceil(gy + r)); j++)
+    for (let i = Math.max(1, Math.floor(gx - r)); i <= Math.min(gw - 2, Math.ceil(gx + r)); i++) {
+      const q = Math.hypot(i - gx, j - gy); if (q > r) continue;
+      const n = j * gw + i; if (!wMask[n]) hA[n] -= str * (.5 + .5 * Math.cos(Math.PI * q / r));
+    }
+  if (pond) pond.ripple(x, y, str, r * S);
+  waterOn = true;
+}
+function waterStep() {
+  if (!waterOn) return;
+  let mx = 0;
+  for (let y = 1; y < gh - 1; y++) {
+    let i = y * gw + 1;
+    for (let x = 1; x < gw - 1; x++, i++) {
+      let v = (hA[i - 1] + hA[i + 1] + hA[i - gw] + hA[i + gw]) * .5 - hB[i];
+      v *= .984; if (wMask[i]) v = 0;
+      hB[i] = v; const a = v < 0 ? -v : v; if (a > mx) mx = a;
+    }
+  }
+  const t = hA; hA = hB; hB = t;
+  if (mx < .01) { hA.fill(0); hB.fill(0); waterOn = false; }
+}
+function heightAt(x, y) {
+  const i = Math.floor(y / S) * gw + Math.floor(x / S);
+  return i > 0 && i < hA.length ? hA[i] : 0;
+}
+
+function pad(g, x, y, r, rot) {
+  g.save(); g.translate(x, y); g.rotate(rot);
+  g.shadowColor = 'rgba(30,70,40,.18)'; g.shadowBlur = r * .25; g.shadowOffsetY = r * .08;
+  const gr = g.createRadialGradient(-r * .2, -r * .2, r * .1, 0, 0, r);
+  gr.addColorStop(0, '#b7dcae'); gr.addColorStop(.7, '#86bd85'); gr.addColorStop(1, '#5d9a66');
+  g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r, .2, TAU - .2); g.closePath(); g.fillStyle = gr; g.fill();
+  g.shadowColor = 'transparent';
+  g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = Math.max(1, r * .02);
+  for (let i = 0; i < 9; i++) { const a = .45 + i * (TAU - .9) / 8; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * r * .9, Math.sin(a) * r * .9); g.stroke(); }
+  g.strokeStyle = 'rgba(40,90,55,.35)'; g.lineWidth = 1; g.beginPath(); g.arc(0, 0, r, .2, TAU - .2); g.stroke();
+  g.restore();
+}
+function petal(g, L, w, a, c0, c1) {
+  g.save(); g.rotate(a);
+  const gr = g.createLinearGradient(0, 0, 0, -L);
+  gr.addColorStop(0, c0); gr.addColorStop(1, c1);
+  g.beginPath(); g.moveTo(0, 0);
+  g.quadraticCurveTo(w, -L * .45, 0, -L); g.quadraticCurveTo(-w, -L * .45, 0, 0);
+  g.fillStyle = gr; g.fill(); g.strokeStyle = 'rgba(214,95,140,.35)'; g.lineWidth = 1; g.stroke();
+  g.restore();
+}
+function flower(g, x, y, s) {
+  g.save(); g.translate(x, y);
+  g.shadowColor = 'rgba(160,60,100,.18)'; g.shadowBlur = s * .3; g.shadowOffsetY = s * .1;
+  for (let i = 0; i < 9; i++) petal(g, s, s * .42, i / 9 * TAU + .2, '#fff3f6', '#f08db0');
+  g.shadowColor = 'transparent';
+  for (let i = 0; i < 7; i++) petal(g, s * .72, s * .34, i / 7 * TAU, '#fffafb', '#f6a5c2');
+  for (let i = 0; i < 5; i++) petal(g, s * .45, s * .24, i / 5 * TAU + .5, '#ffffff', '#f9bcd2');
+  g.beginPath(); g.arc(0, 0, s * .16, 0, TAU); g.fillStyle = '#f1cf5a'; g.fill();
+  g.fillStyle = 'rgba(170,130,30,.6)';
+  for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; g.beginPath(); g.arc(Math.cos(a) * s * .08, Math.sin(a) * s * .08, s * .022, 0, TAU); g.fill(); }
+  g.restore();
+}
+function bud(g, x, y, s, a) {
+  g.save(); g.translate(x, y); g.rotate(a);
+  petal(g, s * .75, s * .3, -.25, '#fff3f6', '#ee86ab'); petal(g, s * .75, s * .3, .25, '#fff3f6', '#ee86ab'); petal(g, s * .8, s * .26, 0, '#fffafb', '#f39bbb');
+  g.restore();
+}
+function buildLotuses() {
+  sprites = [];
+  const base = Math.max(34, Math.min(66, Math.min(W, H) * .075));
+  const blocks = [document.querySelector('.intro'), document.querySelector('.nav'), document.querySelector('.readout')]
+    .map(e => e.getBoundingClientRect());
+  const spots = [
+    [.04, .12, 1.1, 1], [.2, .04, .65, 2], [.985, .2, 1.3, 1], [.9, .05, .6, 2], [.995, .6, .85, 0], [.96, .93, 1.35, 1],
+    [.02, .96, 1, 1], [.32, .985, .7, 2], [.005, .45, .8, 0], [.5, .995, .6, 0],
+    // little ones
+    [.13, .3, .42, 1], [.28, .17, .38, 2], [.87, .36, .42, 1], [.8, .975, .45, 1], [.6, .03, .4, 2], [.94, .48, .38, 2],
+    [.4, .9, .42, 1], [.7, .985, .36, 0], [.06, .35, .36, 2], [.24, .3, .34, 0], [.78, .14, .36, 1], [.98, .76, .4, 1],
+    [.1, .78, .4, 1], [.5, .06, .34, 0], [.88, .7, .34, 2], [.3, .06, .3, 1]
+  ];
+  for (const [fx, fy, sc, kind] of spots) {
+    const x = fx * W, y = fy * H, s = base * sc, rr = s * 1.6;
+    if (Math.hypot(x - cx, y - cy) < R + rr) continue;
+    if (blocks.some(b => x + rr > b.left - 8 && x - rr < b.right + 8 && y + rr > b.top - 8 && y - rr < b.bottom + 8)) continue;
+    if (sprites.some(o => Math.hypot(o.x - x, o.y - y) < (o.s + s) * 1.5)) continue;
+    const cs = Math.ceil(s * 6), c = document.createElement('canvas');
+    c.width = cs * D; c.height = cs * D;
+    const g = c.getContext('2d'); g.setTransform(D, 0, 0, D, 0, 0);
+    const m = cs / 2, rot = (fx * 7 + fy * 13) % TAU;
+    pad(g, m + s * .7, m + s * .35, s * 1.25, rot);
+    if (sc > .9) pad(g, m - s * .9, m - s * .5, s * .75, rot + 2.2);
+    if (kind === 1) flower(g, m, m, s);
+    else if (kind === 2) bud(g, m - s * .2, m - s * .1, s, rot * .3 - .3);
+    sprites.push({ c, x, y, s, cs, ph: rand(0, TAU) });
+  }
+}
+function drawLotuses(g, t) {
+  for (const p of sprites) {
+    const h = heightAt(p.x, p.y);
+    const bob = reduce ? 0 : Math.sin(t * .8 + p.ph) * 1.2;
+    const dy = bob + Math.max(-6, Math.min(6, h * 1.8)), rot = Math.max(-.08, Math.min(.08, h * .012));
+    g.save(); g.translate(p.x, p.y + dy); g.rotate(rot);
+    g.drawImage(p.c, -p.cs / 2, -p.cs / 2, p.cs, p.cs);
+    g.restore();
+  }
+}
+
+function drawGlass() {
+  const g = glL.getContext('2d'); g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H);
+  // the dish wall: a thin band of glass
+  g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.arc(cx, cy, R * .955, 0, TAU, true);
+  const wall = g.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+  wall.addColorStop(0, 'rgba(255,255,255,.85)'); wall.addColorStop(.5, 'rgba(215,225,228,.45)'); wall.addColorStop(1, 'rgba(170,185,190,.6)');
+  g.fillStyle = wall; g.fill();
+  g.lineWidth = 1; g.strokeStyle = 'rgba(60,70,80,.28)';
+  g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.stroke();
+  g.strokeStyle = 'rgba(60,70,80,.16)'; g.beginPath(); g.arc(cx, cy, R * .955, 0, TAU); g.stroke();
+  // rim highlights
+  const hl = (a0, a1, rr, w, al) => { g.beginPath(); g.arc(cx, cy, R * rr, a0, a1); g.lineWidth = w; g.lineCap = 'round'; g.strokeStyle = `rgba(255,255,255,${al})`; g.stroke(); };
+  hl(Math.PI * 1.08, Math.PI * 1.52, .978, 3.2 * k + 1, .95);
+  hl(Math.PI * 1.15, Math.PI * 1.35, .94, 1.5, .6);
+  hl(Math.PI * .08, Math.PI * .32, .978, 2 * k + .5, .55);
+  // lid reflection: a long diagonal sheen across the glass
+  g.save(); g.beginPath(); g.arc(cx, cy, R * .955, 0, TAU); g.clip();
+  g.translate(cx, cy); g.rotate(-.6);
+  const sh = g.createLinearGradient(0, -R * .5, 0, -R * .18);
+  sh.addColorStop(0, 'rgba(255,255,255,0)'); sh.addColorStop(.5, 'rgba(255,255,255,.20)'); sh.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = sh; g.fillRect(-R, -R * .5, R * 2, R * .32);
+  const sh2 = g.createLinearGradient(0, R * .35, 0, R * .45);
+  sh2.addColorStop(0, 'rgba(255,255,255,0)'); sh2.addColorStop(.5, 'rgba(255,255,255,.12)'); sh2.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = sh2; g.fillRect(-R, R * .35, R * 2, R * .1);
+  g.restore();
+}
+
+function blobPath(g, x, y, r, ph, seed, t) {
+  const N = 28, pts = [];
+  for (let i = 0; i < N; i++) {
+    const a = i / N * TAU;
+    const rr = r * (1 + .055 * Math.sin(3 * a + ph + t * .9) + .035 * Math.sin(5 * a - t * 1.3 + seed) + .02 * Math.sin(8 * a + seed * 2 + t * .5));
+    pts.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr]);
+  }
+  const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  let m = mid(pts[N - 1], pts[0]); g.moveTo(m[0], m[1]);
+  for (let i = 0; i < N; i++) { const p = pts[i], n = mid(p, pts[(i + 1) % N]); g.quadraticCurveTo(p[0], p[1], n[0], n[1]); }
+  g.closePath();
+}
+
+function drawInside(g, x, y, r, c, t, P) {
+  // nucleus
+  const nx = x + Math.cos(c.seed) * r * .18, ny = y + Math.sin(c.seed) * r * .18;
+  const ng = g.createRadialGradient(nx - r * .08, ny - r * .08, 0, nx, ny, r * .34);
+  ng.addColorStop(0, 'rgba(255,255,255,.15)'); ng.addColorStop(1, P.nuc);
+  g.beginPath(); blobPath(g, nx, ny, r * .3, c.ph * 2, c.seed + 1, t * .6); g.fillStyle = ng; g.fill();
+  g.beginPath(); g.arc(nx + r * .06, ny - r * .04, r * .07, 0, TAU); g.fillStyle = P.edge; g.fill();
+  // granules drifting in the cytoplasm
+  g.fillStyle = P.edge;
+  for (const [a, d, s] of c.gran) {
+    const aa = a + t * .15 * s;
+    g.globalAlpha = .55; g.beginPath(); g.arc(x + Math.cos(aa) * r * d, y + Math.sin(aa) * r * d, Math.max(1, r * .035 * s), 0, TAU); g.fill();
+  }
+  g.globalAlpha = 1;
+  // glassy highlight
+  g.beginPath(); g.ellipse(x - r * .38, y - r * .42, r * .22, r * .1, -.7, 0, TAU); g.fillStyle = 'rgba(255,255,255,.45)'; g.fill();
+}
+
+function drawCell(g, c, t) {
+  const P = PAL[c.type];
+  if (c.div < 0) {
+    const fg = g.createRadialGradient(c.x - c.r * .25, c.y - c.r * .25, c.r * .1, c.x, c.y, c.r * 1.05);
+    fg.addColorStop(0, P.in); fg.addColorStop(.65, P.mid); fg.addColorStop(1, P.edge);
+    g.beginPath(); blobPath(g, c.x, c.y, c.r, c.ph, c.seed, t); g.fillStyle = fg; g.fill();
+    g.lineWidth = 1.3; g.strokeStyle = P.edge; g.stroke();
+    drawInside(g, c.x, c.y, c.r, c, t, P);
+  } else {
+    // mitosis: the cell stretches, pinches and becomes two
+    const e = ease(Math.min(c.div, 1)), d = c.r * .9 * e, r1 = c.r * (1 - .2 * e);
+    const ux = Math.cos(c.ang), uy = Math.sin(c.ang);
+    const a = [c.x + ux * d, c.y + uy * d], b = [c.x - ux * d, c.y - uy * d];
+    const fg = g.createRadialGradient(c.x, c.y, c.r * .1, c.x, c.y, c.r + d);
+    fg.addColorStop(0, P.in); fg.addColorStop(.6, P.mid); fg.addColorStop(1, P.edge);
+    g.beginPath(); blobPath(g, a[0], a[1], r1, c.ph, c.seed, t); blobPath(g, b[0], b[1], r1, c.ph + 1, c.seed + 2, t);
+    g.fillStyle = fg; g.fill('nonzero');
+    g.lineWidth = 1.3; g.strokeStyle = P.edge; g.stroke();
+    drawInside(g, a[0], a[1], r1, c, t, P); drawInside(g, b[0], b[1], r1, c, t, P);
+  }
+}
+
+function seed() {
+  cells.length = 0; rods.length = 0;
+  let tries = 0;
+  while (cells.length < 22 && tries++ < 2000) {
+    const a = rand(0, TAU), d = Math.sqrt(Math.random()) * R * .8, r = rand(17, 33) * k;
+    const x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d;
+    if (!inDish(x, y, r)) continue;
+    if (cells.some(o => Math.hypot(o.x - x, o.y - y) < (o.r + r) * 1.15)) continue;
+    cells.push(makeCell(x, y, r));
+  }
+  for (let i = 0; i < 110; i++) {
+    const a = rand(0, TAU), d = Math.sqrt(Math.random()) * R * .9;
+    rods.push({ x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d, a: rand(0, TAU), l: rand(4, 9), v: rand(2, 7), w: rand(-.4, .4), p: Math.random() < .5 });
+  }
+  setCount();
+}
+let shown = -1;
+function setCount() { if (cells.length !== shown) { shown = cells.length; countEl.textContent = shown; } }
+
+/* sound: tiny synthesized blips, only after a click */
+let ac = null, soundOn = true;
+function blip(f0, f1, dur, vol) {
+  if (!soundOn) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), gn = ac.createGain(), now = ac.currentTime;
+    o.type = 'sine'; o.frequency.setValueAtTime(f0, now); o.frequency.exponentialRampToValueAtTime(f1, now + dur);
+    gn.gain.setValueAtTime(0, now); gn.gain.linearRampToValueAtTime(vol, now + .015); gn.gain.exponentialRampToValueAtTime(.0001, now + dur);
+    o.connect(gn).connect(ac.destination); o.start(now); o.stop(now + dur + .02);
+  } catch (e) { soundOn = false; }
+}
+const snd = document.getElementById('snd');
+snd.addEventListener('click', () => { soundOn = !soundOn; snd.textContent = soundOn ? 'Sound' : 'Muted'; snd.setAttribute('aria-pressed', soundOn); });
+
+/* pointer */
+let downAt = null;
+cv.addEventListener('pointermove', e => {
+  const fresh = !mouse.on;
+  mouse.vx = fresh ? 0 : Math.max(-40, Math.min(40, e.clientX - mouse.x));
+  mouse.vy = fresh ? 0 : Math.max(-40, Math.min(40, e.clientY - mouse.y));
+  mouse.x = e.clientX; mouse.y = e.clientY;
+  mouse.touch = e.pointerType !== 'mouse';
+  mouse.on = !mouse.touch || e.buttons > 0;
+});
+cv.addEventListener('pointerleave', () => { mouse.on = false; });
+cv.addEventListener('pointerdown', e => {
+  downAt = [e.clientX, e.clientY]; mouse.x = e.clientX; mouse.y = e.clientY; mouse.vx = mouse.vy = 0;
+  if (e.pointerType !== 'mouse') mouse.on = true;
+});
+cv.addEventListener('pointerup', e => {
+  if (e.pointerType !== 'mouse') mouse.on = false;
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 8) return;
+  tap(e.clientX, e.clientY);
+});
+function tap(x, y) {
+  const hit = cells.slice().reverse().find(c => c.div < 0 && Math.hypot(c.x - x, c.y - y) < c.r * 1.1);
+  if (hit) {
+    if (cells.length >= MAX) { rings.push({ x, y, t: 0, c: 'rgba(120,110,130,' }); blip(300, 220, .2, .04); return; }
+    hit.div = 0; hit.ang = rand(0, TAU); blip(520, 900, .22, .06);
+    if (reduce) hit.div = .999;
+  } else if (inDish(x, y, 12 * k)) {
+    rings.push({ x, y, t: 0, c: 'rgba(31,122,77,' });
+    if (cells.length < MAX) { const n = makeCell(x, y, 4 * k); n.tr = rand(16, 26) * k; cells.push(n); setCount(); }
+    blip(330, 260, .25, .05);
+  } else if (Math.hypot(x - cx, y - cy) > R) {
+    drop(x, y, 4.5, 9);
+    blip(180 + Math.random() * 60, 120, .35, .05);
+  }
+}
+
+/* simulation */
+function step(dt, t) {
+  for (const c of cells) {
+    if (c.div >= 0) {
+      c.div += dt / .95;
+      if (c.div >= 1) {
+        const ux = Math.cos(c.ang), uy = Math.sin(c.ang), d = c.r * .9, r1 = c.r * .8;
+        const a = makeCell(c.x + ux * d, c.y + uy * d, r1, c.type), b = makeCell(c.x - ux * d, c.y - uy * d, r1, c.type);
+        a.tr = b.tr = c.tr; a.vx = ux * 25 * k; a.vy = uy * 25 * k; b.vx = -a.vx; b.vy = -a.vy;
+        c.dead = true; cells.push(a, b);
+      }
+      continue;
+    }
+    c.r += (c.tr - c.r) * Math.min(1, dt * (c.r < c.tr * .5 ? 2.5 : .35));
+    if (!reduce) { c.vx += rand(-1, 1) * 30 * k * dt; c.vy += rand(-1, 1) * 30 * k * dt; }
+    if (mouse.on) {
+      const dx = c.x - mouse.x, dy = c.y - mouse.y, dd = Math.hypot(dx, dy);
+      if (dd < 130 * k + 40) { c.vx += mouse.vx * .9 * dt * 10; c.vy += mouse.vy * .9 * dt * 10; }
+    }
+  }
+  for (let i = cells.length - 1; i >= 0; i--) if (cells[i].dead) cells.splice(i, 1);
+  for (let i = 0; i < cells.length; i++) for (let j = i + 1; j < cells.length; j++) {
+    const a = cells[i], b = cells[j], dx = b.x - a.x, dy = b.y - a.y, dd = Math.hypot(dx, dy) || .01;
+    const ra = a.div >= 0 ? a.r * 1.8 : a.r, rb = b.div >= 0 ? b.r * 1.8 : b.r;
+    const ov = (ra + rb) * .98 - dd;
+    if (ov > 0) { const f = ov * 3 * dt / dd; a.vx -= dx * f; a.vy -= dy * f; b.vx += dx * f; b.vy += dy * f; }
+  }
+  const damp = Math.pow(.25, dt);
+  for (const c of cells) {
+    c.vx *= damp; c.vy *= damp; c.x += c.vx * dt; c.y += c.vy * dt;
+    const dx = c.x - cx, dy = c.y - cy, dd = Math.hypot(dx, dy), lim = R * .93 - c.r * (c.div >= 0 ? 1.8 : 1);
+    if (dd > lim) { c.x = cx + dx / dd * lim; c.y = cy + dy / dd * lim; c.vx -= dx / dd * 20 * k; c.vy -= dy / dd * 20 * k; }
+  }
+  for (const b of rods) {
+    if (!reduce) { b.a += b.w * dt; b.x += Math.cos(b.a) * b.v * k * dt; b.y += Math.sin(b.a) * b.v * k * dt; }
+    if (!inDish(b.x, b.y, 6)) { const a = rand(0, TAU), d = Math.sqrt(Math.random()) * R * .85; b.x = cx + Math.cos(a) * d; b.y = cy + Math.sin(a) * d; }
+  }
+  for (const r of rings) r.t += dt;
+  while (rings.length && rings[0].t > 1.4) rings.shift();
+  if (mouse.on && Math.hypot(mouse.x - cx, mouse.y - cy) > R) {
+    const sp = Math.hypot(mouse.vx, mouse.vy);
+    if (sp > 3) drop(mouse.x, mouse.y, 2.2, Math.min(1.6, sp * .06));
+  }
+  if (!reduce) {
+    nextRain -= dt;
+    if (nextRain < 0) {
+      nextRain = rand(2.5, 5.5);
+      for (let n = 0; n < 8; n++) { const x = rand(0, W), y = rand(0, H); if (Math.hypot(x - cx, y - cy) > R * 1.1) { drop(x, y, 2.5, 3); break; } }
+    }
+  }
+  waterStep(); waterStep();
+  mouse.vx *= .7; mouse.vy *= .7;
+  setCount();
+}
+
+function render(t) {
+  oc.setTransform(D, 0, 0, D, 0, 0);
+  oc.clearRect(0, 0, W, H);
+  if (!gl) oc.drawImage(bgL, 0, 0, W, H);
+  drawLotuses(oc, t);
+  oc.drawImage(dishL, 0, 0, W, H);
+  oc.lineCap = 'round';
+  for (const b of rods) {
+    oc.strokeStyle = b.p ? 'rgba(40,100,180,.30)' : 'rgba(30,120,70,.30)'; oc.lineWidth = 2.6 * k + .6;
+    const ux = Math.cos(b.a) * b.l * k / 2, uy = Math.sin(b.a) * b.l * k / 2;
+    oc.beginPath(); oc.moveTo(b.x - ux, b.y - uy); oc.lineTo(b.x + ux, b.y + uy); oc.stroke();
+  }
+  for (const r of rings) {
+    const p = r.t / 1.4;
+    oc.beginPath(); oc.arc(r.x, r.y, (10 + 70 * ease(p)) * k + 4, 0, TAU);
+    oc.lineWidth = 1.5; oc.strokeStyle = r.c + (.5 * (1 - p)) + ')'; oc.stroke();
+  }
+  for (const c of cells) drawCell(oc, c, t);
+  oc.drawImage(glL, 0, 0, W, H);
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.drawImage(off, 0, 0);
+  if (gl) glRender(t);
+  const overDish = Math.hypot(mouse.x - cx, mouse.y - cy) < R * 1.05;
+  const cur = overDish && !mouse.touch ? 'none' : 'pointer';
+  if (cv.style.cursor !== cur) cv.style.cursor = cur;
+  if (mouse.on && overDish) drawLens(mouse.x, mouse.y);
+}
+
+function drawLens(x, y) {
+  const L = Math.max(56, Math.min(96, R * .3)), M = 2.1;
+  ctx.setTransform(D, 0, 0, D, 0, 0);
+  // the lens's shadow on the table
+  ctx.beginPath(); ctx.ellipse(x + 10, y + 16, L, L * .96, 0, 0, TAU); ctx.fillStyle = 'rgba(30,30,50,.10)'; ctx.fill();
+  ctx.save();
+  ctx.beginPath(); ctx.arc(x, y, L, 0, TAU); ctx.clip();
+  ctx.translate(x, y); ctx.scale(M, M); ctx.translate(-x, -y);
+  ctx.drawImage(off, 0, 0, W, H);
+  ctx.restore();
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, L, 0, TAU); ctx.clip();
+  // vignette at the lens edge, like real glass
+  const v = ctx.createRadialGradient(x, y, L * .6, x, y, L);
+  v.addColorStop(0, 'rgba(255,255,255,0)'); v.addColorStop(1, 'rgba(70,80,100,.22)');
+  ctx.fillStyle = v; ctx.fillRect(x - L, y - L, L * 2, L * 2);
+  // reticle
+  ctx.strokeStyle = 'rgba(30,30,50,.22)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x - L * .25, y); ctx.lineTo(x + L * .25, y); ctx.moveTo(x, y - L * .25); ctx.lineTo(x, y + L * .25); ctx.stroke();
+  for (let i = -4; i <= 4; i++) { ctx.beginPath(); ctx.moveTo(x + i * L * .12, y + L * .55); ctx.lineTo(x + i * L * .12, y + L * (i % 2 ? .6 : .64)); ctx.stroke(); }
+  ctx.restore();
+  // rim with a little chromatic fringe
+  ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,60,120,.18)'; ctx.beginPath(); ctx.arc(x - .8, y, L - 1.5, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = 'rgba(40,120,255,.18)'; ctx.beginPath(); ctx.arc(x + .8, y, L - 1.5, 0, TAU); ctx.stroke();
+  ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.beginPath(); ctx.arc(x, y, L + 1.5, 0, TAU); ctx.stroke();
+  ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(40,40,60,.35)'; ctx.beginPath(); ctx.arc(x, y, L + 3.5, 0, TAU); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x, y, L * .82, Math.PI * 1.1, Math.PI * 1.45); ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.stroke();
+}
+
+/* panels */
+const sheet = document.getElementById('sheet'), body = document.getElementById('sheet-body'), scrim = document.getElementById('scrim');
+let lastBtn = null;
+function openSheet(name, btn) {
+  const tpl = document.getElementById('t-' + name); if (!tpl) return;
+  body.replaceChildren(tpl.content.cloneNode(true));
+  if (!reduce && matchMedia('(hover:hover)').matches) body.querySelectorAll('.card3d').forEach(c => {
+    c.addEventListener('pointermove', e => {
+      const r = c.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      c.style.setProperty('--ry', ((px - .5) * 5).toFixed(2) + 'deg'); c.style.setProperty('--rx', ((.5 - py) * 3.5).toFixed(2) + 'deg');
+      c.style.setProperty('--mx', (px * 100).toFixed(1) + '%'); c.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+      c.classList.add('lift');
+    });
+    c.addEventListener('pointerleave', () => { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); c.classList.remove('lift'); });
+  });
+  sheet.classList.add('on'); scrim.classList.add('on');
+  document.querySelectorAll('[data-open]').forEach(b => b.setAttribute('aria-pressed', b.dataset.open === name));
+  lastBtn = btn || null;
+  document.getElementById('close').focus({ preventScroll: true });
+  if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
+}
+function closeSheet() {
+  sheet.classList.remove('on'); scrim.classList.remove('on');
+  document.querySelectorAll('[data-open]').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  if (lastBtn) lastBtn.focus();
+}
+document.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => openSheet(b.dataset.open, b)));
+document.getElementById('close').addEventListener('click', closeSheet);
+const lb = document.getElementById('lb');
+let lbFrom = null;
+body.addEventListener('click', e => {
+  const pb = e.target.closest('#poster-btn'), sn = e.target.closest('.snap');
+  if (!pb && !sn) return;
+  const im = document.getElementById('lb-img');
+  im.src = pb ? 'img/poster.jpg' : sn.dataset.full;
+  im.alt = pb ? 'Research poster, full size' : sn.querySelector('img').alt;
+  lbFrom = pb || sn; lb.classList.add('on'); document.getElementById('lb-x').focus();
+});
+lb.addEventListener('click', () => { lb.classList.remove('on'); if (lbFrom) lbFrom.focus(); });
+scrim.addEventListener('click', closeSheet);
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (lb.classList.contains('on')) { lb.classList.remove('on'); return; } closeSheet(); });
+addEventListener('hashchange', () => { const h = location.hash.slice(1); h ? openSheet(h) : closeSheet(); });
+
+/* go */
+layout(); seed();
+addEventListener('resize', layout);
+if (['about', 'life', 'work', 'contact'].includes(location.hash.slice(1))) openSheet(location.hash.slice(1));
+let last = performance.now(), T = 0;
+function loop(now) {
+  const dt = Math.min((now - last) / 1000, .05); last = now;
+  T += reduce ? 0 : dt;
+  step(dt, T); render(T);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

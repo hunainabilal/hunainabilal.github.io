@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pond water demo</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #dcf0f7; }
+  .note { position: fixed; left: 20px; bottom: 18px; z-index: 2; font: 14px system-ui, sans-serif; color: #2b4a55; pointer-events: none; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js" } }
+</script>
+</head>
+<body>
+<p class="note">Click the water to make ripples.</p>
+<script type="module">
+import { createPond } from './pond-water.js';
+
+// Draw a pond floor at screen size: pale sand, a few smooth pebbles.
+function drawFloor() {
+  const W = innerWidth, H = innerHeight, c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const g = c.getContext('2d'), rand = (a, b) => a + Math.random() * (b - a);
+  const fl = g.createRadialGradient(W * .42, H * .38, 0, W * .5, H * .5, Math.max(W, H) * .85);
+  fl.addColorStop(0, '#eaf6f6'); fl.addColorStop(.55, '#cfe8ee'); fl.addColorStop(1, '#a3cfe0');
+  g.fillStyle = fl; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < W * H / 260; i++) {
+    g.fillStyle = Math.random() < .5 ? 'rgba(90,120,120,.05)' : 'rgba(255,255,255,.18)';
+    g.fillRect(rand(0, W), rand(0, H), rand(1, 2.4), rand(1, 2.4));
+  }
+  const base = Math.max(10, Math.min(W, H) * .022);
+  for (let i = 0; i < 60; i++) {
+    const x = rand(0, W), y = rand(0, H), r = base * rand(.5, 1.6), rr = r * rand(.6, .9);
+    const tone = [[176, 188, 186], [150, 168, 172], [196, 200, 190], [128, 150, 160]][i % 4];
+    g.save(); g.translate(x, y); g.rotate(rand(0, 6.28));
+    g.beginPath(); g.ellipse(r * .12, r * .18, r, rr, 0, 0, 6.28); g.fillStyle = 'rgba(40,80,95,.18)'; g.fill();
+    const pg = g.createRadialGradient(-r * .35, -rr * .4, r * .1, 0, 0, r);
+    pg.addColorStop(0, `rgb(${tone.map(v => Math.min(255, v + 45))})`); pg.addColorStop(1, `rgb(${tone})`);
+    g.beginPath(); g.ellipse(0, 0, r, rr, 0, 0, 6.28); g.fillStyle = pg; g.fill();
+    g.restore();
+  }
+  return c;
+}
+
+const pond = createPond({ floor: drawFloor() });
+addEventListener('pointerdown', e => pond.ripple(e.clientX, e.clientY));
+addEventListener('resize', () => pond.setFloor(drawFloor()));
+</script>
+</body>
+</html>
